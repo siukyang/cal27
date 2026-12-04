@@ -341,7 +341,28 @@ PHOTOS.forEach(function (p) {
   grid.appendChild(b);
 });
 
+// ── 방문·다운로드 통계 (GoatCounter) ──
+// GoatCounter 가입 후 만든 코드(예: "siukcal")를 아래 따옴표 안에 넣으면 작동합니다. 비워두면 통계는 꺼져 있습니다.
+var GC_CODE = "";
+if (GC_CODE) {
+  var gcs = document.createElement("script");
+  gcs.async = true;
+  gcs.src = "https://gc.zgo.at/count.js";
+  gcs.setAttribute("data-goatcounter", "https://" + GC_CODE + ".goatcounter.com/count");
+  document.head.appendChild(gcs);
+}
+function track(path, title) {
+  try {
+    if (window.goatcounter && window.goatcounter.count) {
+      window.goatcounter.count({ path: path, title: title, event: true });
+    }
+  } catch (e) {}
+}
+var current = null;
+
 function openPhoto(p) {
+  current = p;
+  track("open/" + p.title, "열람 " + p.title);
   dlgImg.src = p.src; dlgImg.alt = p.title;
   dlgTitle.textContent = p.title;
   dlgDesc.textContent = p.desc || "";
@@ -360,6 +381,12 @@ function openPhoto(p) {
   }
   if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
 }
+dlgDl.addEventListener("click", function () {
+  if (current && current.driveId) track("download/" + current.title, "다운로드 " + current.title);
+});
+dlgView.addEventListener("click", function () {
+  if (current) track("view/" + current.title, "드라이브에서 보기 " + current.title);
+});
 document.getElementById("close").addEventListener("click", function () { dlg.close(); });
 dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
 </script>
